@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canvas Interactivo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #1a1a2e;
+      color: #eee;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    h1 { margin-bottom: 10px; color: #00d4ff; }
+    p { margin-bottom: 20px; color: #aaa; }
+    canvas {
+      border: 2px solid #00d4ff;
+      border-radius: 8px;
+      cursor: crosshair;
+      background: #0f0f23;
+    }
+    .controls {
+      margin-top: 15px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: transform 0.1s;
+    }
+    button:active { transform: scale(0.95); }
+    .btn-clear { background: #ff4757; color: white; }
+    .btn-color { background: #2ed573; color: white; }
+    .btn-size { background: #ffa502; color: white; }
+    input[type="color"] { border: none; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>🎨 Canvas Interactivo</h1>
+  <p>Haz clic y arrastra para dibujar</p>
+  <canvas id="canvas" width="800" height="500"></canvas>
+  <div class="controls">
+    <button class="btn-clear" onclick="clearCanvas()">Limpiar</button>
+    <button class="btn-color" onclick="changeColor()">Color Aleatorio</button>
+    <button class="btn-size" onclick="changeSize()">Grosor Aleatorio</button>
+    <input type="color" id="colorPicker" value="#00d4ff" onchange="updateColor(this.value)">
+  </div>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    let color = '#00d4ff';
+    let size = 4;
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX || e.touches[0].clientX) - rect.left;
+      const y = (e.clientY || e.touches[0].clientY) - rect.top;
+      return { x, y };
+    }
+
+    function draw(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const { x, y } = getPos(e);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    canvas.addEventListener('mousedown', (e) => { drawing = true; draw(e); });
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', () => drawing = false);
+    canvas.addEventListener('mouseleave', () => drawing = false);
+    canvas.addEventListener('touchstart', (e) => { drawing = true; draw(e); }, { passive: false });
+    canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); }, { passive: false });
+    canvas.addEventListener('touchend', () => drawing = false);
+
+    function clearCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function randomColor() {
+      return '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+    }
+
+    function changeColor() {
+      color = randomColor();
+      document.getElementById('colorPicker').value = color;
+    }
+
+    function updateColor(val) { color = val; }
+
+    function changeSize() {
+      size = Math.random() * 20 + 2;
+    }
+  </script>
+</body>
+</html>
